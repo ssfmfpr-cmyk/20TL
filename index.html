@@ -1,0 +1,76 @@
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = game.Players.LocalPlayer
+
+local move = 0
+local speed = 18
+
+local function getRoot()
+	local char = player.Character or player.CharacterAdded:Wait()
+	return char:WaitForChild("HumanoidRootPart")
+end
+
+UIS.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.A then
+		move = -1
+	elseif input.KeyCode == Enum.KeyCode.D then
+		move = 1
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.A or input.KeyCode == Enum.KeyCode.D then
+		move = 0
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	local root = getRoot()
+	if root then
+		root.Velocity = Vector3.new(move * speed, root.Velocity.Y, 0)
+	end
+end)game.Players.PlayerAdded:Connect(function(player)
+
+	-- leaderstats
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	stats.Parent = player
+
+	local stars = Instance.new("IntValue")
+	stars.Name = "Stars"
+	stars.Value = 0
+	stars.Parent = stats
+
+	-- sürekli yıldız verme
+	task.spawn(function()
+		while player.Parent do
+			task.wait(15)
+			stars.Value += 1
+		end
+	end)
+end)local requiredStars = 2 -- bunu level'e göre değiştir
+
+script.Parent.Touched:Connect(function(hit)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+
+	local stars = player:FindFirstChild("leaderstats"):FindFirstChild("Stars")
+
+	if stars.Value >= requiredStars then
+		script.Parent.CanCollide = false
+		script.Parent.Transparency = 1
+	else
+		print("Yıldız yetmiyor!")
+	end
+end)script.Parent.Touched:Connect(function(hit)
+	local humanoid = hit.Parent:FindFirstChild("Humanoid")
+	if humanoid then
+		humanoid.Health = 0
+	end
+end)script.Parent.Touched:Connect(function(hit)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+
+	player.RespawnLocation = script.Parent
+end)
